@@ -1,0 +1,46 @@
+{
+  "chunks": [
+    {
+      "id": "ci-home-hero",
+      "url": "https://www.continuousintelligence.ai/",
+      "title": "Continuous Intelligence — Home",
+      "type": "homepage",
+      "text": "Validate Faster. Audit Smarter. Stay Inspection-Ready. Reimagine your GxP processes with Agentic AI. High ROI in under 90 days with human-in-the-loop only for review and approvals. cIV automates URS creation, generates intelligent test cases, and executes tests with unmatched precision. It delivers GxP-ready URS, test scripts, and executed protocols in minutes."
+    },
+    {
+      "id": "ci-home-process",
+      "url": "https://www.continuousintelligence.ai/",
+      "title": "How We Work",
+      "type": "process",
+      "text": "From your first review to ongoing audit readiness in three steps. Assess: we review current GxP processes to identify where validation cycles are slowest and where data integrity carries inspection risk. Deploy: selected apps go live within your environment with evidence and traceability from day one. Manage: Continuous Intelligence monitors validation status, audit schedules, and data integrity on an ongoing basis."
+    },
+    {
+      "id": "ci-home-roi",
+      "url": "https://www.continuousintelligence.ai/",
+      "title": "Proven ROI",
+      "type": "roi",
+      "text": "Validation and Quality cIV: transform manual validation cycles into AI-powered parallel execution with automated IQ/OQ/PQ generation. 90%+ validation cost savings. ROI realized in under 3 months. Monitoring cEMS and cTM: 24/7 automated capture with 85% less effort. GxP Audit cIGA: 3x more audits with the same team and 80% less effort with AI-powered risk scoring."
+    },
+    {
+      "id": "ci-home-customers",
+      "url": "https://www.continuousintelligence.ai/",
+      "title": "Trusted by industry leaders",
+      "type": "proof",
+      "text": "Leading pharmaceutical, biotechnology, and life sciences organizations rely on xLM to accelerate compliance and modernize validation. OrganaBio: deliverables were completed on time with efficient validation methodology. Oscar Robles, Director Quality Systems at OrganaBio."
+    },
+    {
+      "id": "ci-home-faq",
+      "url": "https://www.continuousintelligence.ai/",
+      "title": "FAQs",
+      "type": "faq",
+      "text": "What is Continuous Validation? Continuous validation provides documented evidence that an app met acceptance criteria and continues to meet, mitigating risk of unknown changes. What is cIV and how does it bring value to software validation? How does cIV use AI to automate software validation? How does cIV ensure high-quality URS generation?"
+    },
+    {
+      "id": "ci-products",
+      "url": "https://www.continuousintelligence.ai/",
+      "title": "AI Apps",
+      "type": "products",
+      "text": "Continuous Intelligent Validation cIV. Continuous Temperature Mapping cTM. Continuous Intelligent GxP Auditor cIGA. Continuous Environmental Monitoring System cEMS. Continuous Predictive Maintenance cPdM. Continuous Robotic Process Automation cRPA. GxP Agents include URS Agent, Test Script Agent, TraceMatrix Agent, and Validation Plan Generator."
+    }
+  ]
+}
