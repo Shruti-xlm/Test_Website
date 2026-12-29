@@ -42,6 +42,15 @@ export function buildVisitorContextForPrompt(profile: VisitorProfile): string {
   if (profile.lookingFor?.trim()) {
     lines.push(`Hoping to solve: ${profile.lookingFor.trim()}`);
   }
+  if (profile.industry?.trim()) {
+    lines.push(`Industry: ${profile.industry.trim()}`);
+  }
+  if (profile.companyAbout?.trim()) {
+    lines.push(`Company context: ${profile.companyAbout.trim().slice(0, 280)}`);
+  }
+  if (profile.crmSummary?.trim()) {
+    lines.push(`Context: ${profile.crmSummary.trim().slice(0, 320)}`);
+  }
   if (profile.interests?.length) {
     lines.push(`Selected interests (use with role): ${profile.interests.join(", ")}`);
   }

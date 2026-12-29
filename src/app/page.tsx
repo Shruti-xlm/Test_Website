@@ -7,7 +7,7 @@ import {
 import type { ProductDocument, Question, SectionDocument } from "@/sanity/types";
 import { PersonalizationProvider } from "@/context/PersonalizationContext";
 import { DynamicSection } from "@/components/DynamicSection";
-import { SiteGuide } from "@/components/SiteGuide";
+import { HomeExperience } from "@/components/HomeExperience";
 import { defaultPageContent, withMockFallback } from "@/lib/mock-content";
 
 export default async function Home() {
@@ -22,11 +22,9 @@ export default async function Home() {
 
   return (
     <PersonalizationProvider initialContent={initialContent}>
-      <DynamicSection offices={data.settings.offices ?? []} />
-      <SiteGuide
-        questions={data.questions}
-        deploymentId={process.env.NEXT_PUBLIC_TAVUS_DEPLOYMENT_ID}
-      />
+      <HomeExperience deploymentId={process.env.NEXT_PUBLIC_TAVUS_DEPLOYMENT_ID}>
+        <DynamicSection offices={data.settings.offices ?? []} />
+      </HomeExperience>
     </PersonalizationProvider>
   );
 }

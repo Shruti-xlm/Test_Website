@@ -19,6 +19,7 @@ import { clearStoredPageState } from "@/lib/page-storage";
 import { TavusEmbedPanel } from "@/components/tavus/TavusEmbedPanel";
 import {
   buildSiteKnowledgeForGuide,
+  buildSpokenPageRevealBrief,
   buildSpokenVisitorBrief,
   buildTavusContextJson,
   fetchBuildPage,
@@ -76,6 +77,10 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
     null,
   );
   const [speakTrigger, setSpeakTrigger] = useState(0);
+  /** Keep Tavus embed mounted after first open so Daily audio worklets are not aborted on close. */
+  const [guideSessionActive, setGuideSessionActive] = useState(false);
+  const [embedInstanceKey, setEmbedInstanceKey] = useState(0);
+  const [tavusMemoryKey, setTavusMemoryKey] = useState("anonymous");
 
   const deployment = deploymentId?.trim() ?? "";
   const siteKnowledge = useMemo(
@@ -86,15 +91,22 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
       ),
     [defaultContent.sections, defaultContent.products],
   );
-  const memoryKey = useMemo(
-    () => (email.trim() ? email.trim().toLowerCase() : "anonymous"),
-    [email],
-  );
+  const speakMoment = useMemo((): "setup" | "building" | "page_reveal" => {
+    if (pageStatus === "ready") return "page_reveal";
+    if (pageStatus === "building" || pageStatus === "researching") return "building";
+    return "setup";
+  }, [pageStatus]);
 
-  const speakThisAloud = useMemo(
-    () => buildSpokenVisitorBrief(profile, companyResearch, featuredNames),
-    [profile, companyResearch, featuredNames],
-  );
+  const speakThisAloud = useMemo(() => {
+    if (pageStatus === "ready" && featuredNames.length > 0) {
+      return buildSpokenPageRevealBrief(
+        profile,
+        companyResearch,
+        featuredNames,
+      );
+    }
+    return buildSpokenVisitorBrief(profile, companyResearch, featuredNames);
+  }, [profile, companyResearch, featuredNames, pageStatus]);
 
   const tavusContext = useMemo(
     () =>
@@ -107,6 +119,7 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
         buildNote,
         speakThisAloud,
         speakTrigger,
+        speakMoment,
       }),
     [
       profile,
@@ -117,18 +130,19 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
       buildNote,
       speakThisAloud,
       speakTrigger,
+      speakMoment,
     ],
   );
 
   const customGreeting = useMemo(() => {
     const n = name.trim();
-    if (speakTrigger > 0 && speakThisAloud) {
+    if (speakMoment === "page_reveal" && speakTrigger > 0 && speakThisAloud) {
       return speakThisAloud;
     }
     return n
       ? `Hi ${n} — I'm your xLM video guide. Use the cards beside me for your work email and interests; I'll personalize the page as you go.`
       : "Hi — I'm your xLM video guide. Enter your name and work email on the card, then tell me your role and interests.";
-  }, [name, speakThisAloud, speakTrigger]);
+  }, [name, speakMoment, speakThisAloud, speakTrigger]);
 
   const reset = useCallback(() => {
     clearStoredPageState();
@@ -151,6 +165,9 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
     setBuildNote(null);
     researchPromiseRef.current = null;
     setSpeakTrigger(0);
+    setTavusMemoryKey("anonymous");
+    setEmbedInstanceKey((k) => k + 1);
+    setGuideSessionActive(false);
     setOpen(false);
   }, [showGeneralSite]);
 
@@ -167,7 +184,6 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
       setStatusLine(`Searching public news for ${partial.company}…`);
       const p = fetchCompanyResearch(partial).then((r) => {
         setCompanyResearch(r);
-        bumpSpeakTrigger();
         if (r?.companyFound) {
           setStatusLine(`Company context loaded for ${partial.company}.`);
         } else {
@@ -180,7 +196,7 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
       researchPromiseRef.current = p;
       return p;
     },
-    [researchConsent, bumpSpeakTrigger],
+    [researchConsent],
   );
 
   const onRoleSelect = useCallback(
@@ -229,6 +245,7 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
       companyDomain: domain ?? undefined,
     };
     setProfile(nextProfile);
+    setTavusMemoryKey(email.trim().toLowerCase());
     persistVisitorProfile(nextProfile);
     syncWizardProfile(nextProfile);
 
@@ -293,18 +310,23 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
         defaultContent.products,
         defaultContent.productOrder,
       );
-      if (data.companyResearch) setCompanyResearch(data.companyResearch);
       applyBuildPage(data, payload);
       const names = featuredProductLabels(
         data.featuredProducts,
         data.products ?? defaultContent.products,
       );
+      if (data.companyResearch) setCompanyResearch(data.companyResearch);
       setFeaturedNames(names);
       setProfile(payload);
       persistVisitorProfile(payload);
       setCardStep("ready");
       setPageStatus("ready");
-      bumpSpeakTrigger();
+      // After React paints the personalized homepage, prompt PAL to speak the reveal script.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          bumpSpeakTrigger();
+        });
+      });
       const aiBusy = data.aiError || Boolean(data.error);
       setBuildNote(
         aiBusy
@@ -329,8 +351,14 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-end px-4 sm:px-6">
       <div className="pointer-events-auto flex flex-col items-end gap-3">
-        {open ? (
-          <div className="chat-messenger-panel flex max-h-[min(42rem,calc(100dvh-5rem))] w-[min(calc(100vw-1.5rem),44rem)] flex-col overflow-hidden border border-ink-200/90 bg-surface shadow-[var(--shadow-2)]">
+        {guideSessionActive ? (
+          <div
+            className={cn(
+              "chat-messenger-panel flex max-h-[min(42rem,calc(100dvh-5rem))] w-[min(calc(100vw-1.5rem),44rem)] flex-col overflow-hidden border border-ink-200/90 bg-surface shadow-[var(--shadow-2)]",
+              !open && "hidden",
+            )}
+            aria-hidden={!open}
+          >
             <header
               className="flex shrink-0 items-center justify-between border-b border-ink-200 px-4 py-3"
               style={{ background: "var(--gradient-brand-band)" }}
@@ -355,10 +383,17 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
               <div className="border-b border-ink-200 bg-ink-950 p-2 md:border-b-0 md:border-r">
                 {deployment ? (
                   <TavusEmbedPanel
+                    key={embedInstanceKey}
                     deploymentId={deployment}
                     conversationalContext={tavusContext}
                     customGreeting={customGreeting}
-                    memoryStoreKey={memoryKey}
+                    memoryStoreKey={tavusMemoryKey}
+                    contextFlushKey={speakTrigger}
+                    speakScript={
+                      speakMoment === "page_reveal" && speakTrigger > 0
+                        ? speakThisAloud
+                        : undefined
+                    }
                     className="h-full w-full overflow-hidden rounded-xs"
                   />
                 ) : (
@@ -448,7 +483,10 @@ export function TavusGuide({ deploymentId }: { deploymentId?: string }) {
 
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            setGuideSessionActive(true);
+            setOpen((v) => !v);
+          }}
           aria-expanded={open}
           className={cn(
             "chat-fab flex size-[3.75rem] shrink-0 items-center justify-center border-2",

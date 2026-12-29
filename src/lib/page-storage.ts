@@ -2,6 +2,7 @@ import type { PersonalizedContent, VisitorProfile } from "@/sanity/types";
 import { PAGE_STORAGE_VERSION, STORAGE_KEYS } from "@/sanity/types";
 import { containsLegacyBrand, scrubLegacyBrandJson } from "@/lib/cms-sanitize";
 import { stripEmailFromProfile } from "@/lib/profile-storage";
+import { clearWizardSession } from "@/lib/visitor-wizard-storage";
 
 export type StoredPageState = Omit<PersonalizedContent, "greeting"> & {
   greeting: PersonalizedContent["greeting"];
