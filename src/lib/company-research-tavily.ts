@@ -1,5 +1,6 @@
 import type { ProductDocument, VisitorProfile } from "@/sanity/types";
 import {
+  type CompanyInsightPayload,
   type CompanyResearchResult,
   type CompanySignal,
 } from "@/lib/company-research-types";
@@ -11,10 +12,14 @@ import {
   insightToResearchResult,
   pickPrimarySignal,
 } from "@/lib/insight-writer";
-import { filterCompanyNewsResults } from "@/lib/search/filter-company-news";
+import {
+  filterCompanyContextResults,
+  filterCompanyNewsResults,
+} from "@/lib/search/filter-company-news";
 import {
   CompanyNewsSearchError,
   searchCompanyNews,
+  searchCompanyProfile,
   type CompanyNewsHit,
 } from "@/lib/search/tavily";
 import {
@@ -28,7 +33,7 @@ import {
 } from "@/lib/product-recommendation";
 import { reconcileCompanyResearch } from "@/lib/company-research-display";
 
-const TOTAL_BUDGET_MS = 8_000;
+const TOTAL_BUDGET_MS = 12_000;
 
 function searchUnavailableFromTavily(err: CompanyNewsSearchError): boolean {
   return (
@@ -40,9 +45,22 @@ function searchUnavailableFromTavily(err: CompanyNewsSearchError): boolean {
   );
 }
 
+function finalizeResearch(
+  result: CompanyResearchResult,
+  company: string,
+  profileHints: Pick<VisitorProfile, "role" | "interests"> | undefined,
+  hits: CompanyNewsHit[],
+): CompanyResearchResult {
+  return reconcileCompanyResearch(result, {
+    company,
+    profile: profileHints,
+    hits,
+  }) as CompanyResearchResult;
+}
+
 function confidenceForInsight(
   primary: { hit: CompanyNewsHit; type: CompanySignal["type"] } | null,
-  insight: import("@/lib/company-research-types").CompanyInsightPayload,
+  insight: CompanyInsightPayload,
 ): "high" | "medium" | "low" {
   if (!primary) return "low";
   if (insight.observation.toLowerCase().includes("couldn't find")) return "low";
@@ -79,28 +97,16 @@ export async function runTavilyCompanyResearch(input: {
     debug?: TavilyResearchDebug;
   }> => {
     let raw: CompanyNewsHit[] = [];
+    let searchFailure: CompanyNewsSearchError["code"] | undefined;
+
     try {
       raw = await searchCompanyNews(company, domain);
     } catch (err) {
       if (err instanceof CompanyNewsSearchError && searchUnavailableFromTavily(err)) {
-        const unavailableInsight = buildResearchUnavailableInsight();
-        return {
-          result: {
-            ...SEARCH_UNAVAILABLE_RESEARCH,
-            insight: unavailableInsight,
-            opener: unavailableInsight.observation,
-            summary: unavailableInsight.observation,
-          },
-          debug: {
-            rawTavily: [],
-            filtered: [],
-            finalSignals: [],
-            latencyMs: Date.now() - started,
-            fallbackReason: err.code,
-          },
-        };
+        searchFailure = err.code;
+      } else {
+        throw err;
       }
-      throw err;
     }
 
     const debugBase: TavilyResearchDebug = {
@@ -110,12 +116,59 @@ export async function runTavilyCompanyResearch(input: {
       latencyMs: 0,
     };
 
-    const filtered = dedupeNewsHitsByUrl(
+    let filtered = dedupeNewsHitsByUrl(
       filterCompanyNewsResults(company, domain, raw),
     );
-    debugBase.filtered = filtered.map((h) => ({ title: h.title, url: h.url }));
 
+    if (!filtered.length) {
+      try {
+        const profileRaw = await searchCompanyProfile(company, domain);
+        raw = [...raw, ...profileRaw];
+        debugBase.rawTavily = raw.map((h) => ({ title: h.title, url: h.url }));
+        const contextHits = dedupeNewsHitsByUrl(
+          filterCompanyContextResults(company, domain, profileRaw),
+        );
+        if (contextHits.length) {
+          filtered = contextHits;
+          searchFailure = undefined;
+        }
+      } catch (err) {
+        if (
+          !searchFailure &&
+          err instanceof CompanyNewsSearchError &&
+          searchUnavailableFromTavily(err)
+        ) {
+          searchFailure = err.code;
+        }
+      }
+    }
+
+    debugBase.filtered = filtered.map((h) => ({ title: h.title, url: h.url }));
     const visitorName = input.visitorName?.trim() || undefined;
+
+    if (!filtered.length && searchFailure) {
+      const unavailableInsight = buildResearchUnavailableInsight();
+      const result = finalizeResearch(
+        {
+          ...SEARCH_UNAVAILABLE_RESEARCH,
+          reason: searchFailure === "timeout" ? "timeout" : "search_unavailable",
+          insight: unavailableInsight,
+          opener: unavailableInsight.observation,
+          summary: unavailableInsight.observation,
+        },
+        company,
+        input.profileHints,
+        [],
+      );
+      return {
+        result,
+        debug: {
+          ...debugBase,
+          latencyMs: Date.now() - started,
+          fallbackReason: searchFailure,
+        },
+      };
+    }
 
     if (!filtered.length) {
       const insight = buildFallbackInsight(company, visitorName);
@@ -127,13 +180,9 @@ export async function runTavilyCompanyResearch(input: {
         followUpQuestion: insight.followUp,
         insight,
       };
-      const reconciled = reconcileCompanyResearch(result, {
-        company,
-        profile: input.profileHints,
-        hits: filtered,
-      });
+      const reconciled = finalizeResearch(result, company, input.profileHints, filtered);
       return {
-        result: reconciled as CompanyResearchResult,
+        result: reconciled,
         debug: input.withDebug
           ? { ...debugBase, confidence: "low", latencyMs: Date.now() - started }
           : undefined,
@@ -152,13 +201,9 @@ export async function runTavilyCompanyResearch(input: {
         followUpQuestion: insight.followUp,
         insight,
       };
-      const reconciled = reconcileCompanyResearch(result, {
-        company,
-        profile: input.profileHints,
-        hits: filtered,
-      });
+      const reconciled = finalizeResearch(result, company, input.profileHints, filtered);
       return {
-        result: reconciled as CompanyResearchResult,
+        result: reconciled,
         debug: input.withDebug
           ? { ...debugBase, confidence: "low", latencyMs: Date.now() - started }
           : undefined,
@@ -194,17 +239,13 @@ export async function runTavilyCompanyResearch(input: {
       result.bridge = [];
     }
 
-    result = reconcileCompanyResearch(result, {
-      company,
-      profile: input.profileHints,
-      hits: filtered,
-    }) as CompanyResearchResult;
+    result = finalizeResearch(result, company, input.profileHints, filtered);
 
     debugBase.confidence = confidence;
     debugBase.latencyMs = Date.now() - started;
 
     return {
-      result: result as CompanyResearchResult,
+      result,
       debug: input.withDebug ? debugBase : undefined,
     };
   };
@@ -218,14 +259,20 @@ export async function runTavilyCompanyResearch(input: {
     ]);
   } catch {
     const unavailableInsight = buildResearchUnavailableInsight();
-    return {
-      result: {
+    const result = finalizeResearch(
+      {
         ...SEARCH_UNAVAILABLE_RESEARCH,
         reason: "timeout",
         insight: unavailableInsight,
         opener: unavailableInsight.observation,
         summary: unavailableInsight.observation,
       },
+      company,
+      input.profileHints,
+      [],
+    );
+    return {
+      result,
       debug: {
         rawTavily: [],
         filtered: [],

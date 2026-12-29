@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-sm border border-ink-200 bg-surface text-ink-950 shadow-[var(--shadow-1)] ds-card-hover",
+        "rounded-[var(--radius-md)] border border-ink-200 bg-surface text-ink-950 shadow-sm ds-card-hover",
         className,
       )}
       {...props}
@@ -48,5 +48,5 @@ export function CardBody({
   className?: string;
   children: ReactNode;
 }) {
-  return <div className={cn("p-5", className)}>{children}</div>;
+  return <div className={cn("p-6 lg:p-8", className)}>{children}</div>;
 }

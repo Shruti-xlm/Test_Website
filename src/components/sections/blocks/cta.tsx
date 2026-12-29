@@ -1,31 +1,49 @@
 import { ButtonLink } from "@/components/ui/Button";
-import { Card, CardBody } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { SectionShell } from "../SectionShell";
 import type { SectionBlockData } from "../types";
 
-export function CtaBand({ data }: { data: SectionBlockData }) {
+function ClosingCtaPanel({ data }: { data: SectionBlockData }) {
   return (
-    <SectionShell className="!py-14 text-on-primary" style={{ background: "var(--gradient-brand-band)" }}>
-      <Container className="py-0 text-center">
-        <h2 className="mx-auto max-w-3xl text-balance text-section-title font-light tracking-display text-pretty">
-          {data.section.heading}
-        </h2>
-        {data.section.subheading && (
-          <p className="mx-auto mt-4 max-w-2xl text-body-lg leading-relaxed text-pretty opacity-90">
-            {data.section.subheading}
-          </p>
-        )}
-        {data.section.ctaPrimary?.label && (
+    <div className="ci-closing-cta mx-auto max-w-3xl overflow-hidden px-3 py-8 text-center sm:rounded-2xl sm:px-6 sm:py-12 lg:py-16">
+      <h2 className="font-heading text-balance text-pretty text-xl font-bold tracking-tight text-ink-950 sm:text-3xl lg:text-4xl">
+        {data.section.heading}
+      </h2>
+      {data.section.subheading ? (
+        <p className="mx-auto mt-4 max-w-2xl text-pretty text-xs leading-relaxed text-ink-600 sm:text-base lg:text-lg">
+          {data.section.subheading}
+        </p>
+      ) : null}
+      <div className="mt-6 flex flex-col flex-wrap justify-center gap-3 sm:flex-row">
+        {data.section.ctaPrimary?.label ? (
           <ButtonLink
             href={data.section.ctaPrimary.href ?? "#contact"}
-            variant="secondary"
             size="lg"
-            className="mt-8 border-ink-200 bg-surface text-primary"
+            className="w-full sm:w-auto sm:shadow-md"
           >
             {data.section.ctaPrimary.label}
           </ButtonLink>
-        )}
+        ) : null}
+        {data.section.ctaSecondary?.label ? (
+          <ButtonLink
+            href={data.section.ctaSecondary.href ?? "#products"}
+            variant="secondary"
+            size="lg"
+            className="w-full sm:w-auto"
+          >
+            {data.section.ctaSecondary.label}
+          </ButtonLink>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function CtaBand({ data }: { data: SectionBlockData }) {
+  return (
+    <SectionShell className="!py-12 sm:!py-16">
+      <Container className="max-w-[1200px] py-0">
+        <ClosingCtaPanel data={data} />
       </Container>
     </SectionShell>
   );
@@ -34,24 +52,8 @@ export function CtaBand({ data }: { data: SectionBlockData }) {
 export function CtaCard({ data }: { data: SectionBlockData }) {
   return (
     <SectionShell>
-      <Container className="py-0">
-        <Card className="mx-auto max-w-3xl border-primary bg-blue-50">
-          <CardBody className="px-6 py-10 text-center md:px-10">
-            <h2 className="text-balance text-section-title font-light text-pretty text-ink-950">
-              {data.section.heading}
-            </h2>
-            {data.section.subheading && (
-              <p className="mx-auto mt-4 max-w-xl text-body-lg leading-relaxed text-pretty text-ink-600">
-                {data.section.subheading}
-              </p>
-            )}
-            {data.section.ctaPrimary?.label && (
-              <ButtonLink href={data.section.ctaPrimary.href ?? "#contact"} size="lg" className="mt-6">
-                {data.section.ctaPrimary.label}
-              </ButtonLink>
-            )}
-          </CardBody>
-        </Card>
+      <Container className="max-w-[1200px] py-0">
+        <ClosingCtaPanel data={data} />
       </Container>
     </SectionShell>
   );

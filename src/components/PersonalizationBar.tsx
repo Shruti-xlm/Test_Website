@@ -15,7 +15,7 @@ export function PersonalizationBar() {
   const visitorName = profile.name?.trim();
 
   return (
-    <div className="border-b border-blue-200 bg-blue-100/80 text-body-sm text-ink-800">
+    <div className="border-b border-blue-200/50 bg-blue-50/90 text-body-sm text-ink-700">
       <Container className="flex flex-wrap items-center justify-between gap-3 py-2">
         <p>
           Personalized for{" "}

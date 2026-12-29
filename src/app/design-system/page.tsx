@@ -37,7 +37,7 @@ export default function DesignSystemPage() {
         </header>
 
         <section className="mt-12">
-          <h2 className="text-section-title font-light text-ink-950">Color tokens</h2>
+          <h2 className="ci-section-title text-ink-950">Color tokens</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {swatches.map((token) => (
               <li key={token}>
@@ -53,10 +53,12 @@ export default function DesignSystemPage() {
         </section>
 
         <section className="mt-12">
-          <h2 className="text-section-title font-light">Type scale</h2>
-          <div className="mt-6 space-y-3 rounded-sm border border-ink-200 bg-surface p-6">
-            <p className="ds-page-title">Page title / Mulish 300</p>
-            <p className="text-section-title font-light">Section title</p>
+          <h2 className="ci-section-title text-ink-950">Type scale</h2>
+          <div className="mt-6 space-y-3 rounded-[var(--radius-md)] border border-ink-200 bg-surface p-6 shadow-sm">
+            <p className="ds-page-title">Page title / General Sans 800</p>
+            <p className="font-heading text-section-title font-extrabold tracking-tight">
+              Section title
+            </p>
             <p className="text-body-lg">Body large</p>
             <p className="text-body">Body default</p>
             <p className="ds-eyebrow text-ink-500">Eyebrow label</p>
@@ -64,7 +66,7 @@ export default function DesignSystemPage() {
         </section>
 
         <section className="mt-12">
-          <h2 className="text-section-title font-light">UI components</h2>
+          <h2 className="ci-section-title text-ink-950">UI components</h2>
           <Card className="mt-6">
             <CardHeader eyebrow="Controls" title="States" />
             <CardBody className="flex flex-wrap items-center gap-3">
@@ -91,7 +93,7 @@ export default function DesignSystemPage() {
       {[...SECTION_ORDER].map((kind) => (
         <section key={kind} className="mt-16 border-t border-ink-200 pt-12">
           <Container className="pb-0">
-            <h2 className="text-section-title font-light capitalize">{kind}</h2>
+            <h2 className="ci-section-title capitalize text-ink-950">{kind}</h2>
             <p className="mt-2 text-body text-ink-500">
               Variants: {(SECTION_REGISTRY[kind] as readonly string[]).join(", ")}
             </p>

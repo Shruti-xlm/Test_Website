@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 type Tone = "neutral" | "info" | "success" | "warning" | "critical";
 
 const toneClass: Record<Tone, string> = {
-  neutral: "bg-ink-100 text-ink-600",
-  info: "bg-blue-50 text-blue-700",
-  success: "bg-success-bg text-success",
-  warning: "bg-warning-bg text-warning",
-  critical: "bg-error-bg text-error",
+  neutral: "border border-ink-200/80 bg-ink-100 text-ink-600",
+  info: "border border-blue-200/50 bg-blue-50 text-blue-800",
+  success: "border border-green-100 bg-green-50 text-green-700",
+  warning: "border border-amber-100 bg-warning-bg text-warning",
+  critical: "border border-error/20 bg-error-bg text-error",
 };
 
 export function Badge({
@@ -23,7 +23,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex whitespace-nowrap rounded-xs px-2 py-0.5 text-micro font-bold uppercase tracking-eyebrow",
+        "inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-body-sm font-medium",
         toneClass[tone],
         className,
       )}

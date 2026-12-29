@@ -1,11 +1,25 @@
+import { CiAccentHeading, type CiAccent } from "@/components/ui/CiAccentHeading";
 import { cn } from "@/lib/cn";
+
+function titleToLines(
+  title: string,
+  accentLast: CiAccent = "navy",
+): { text: string; accent?: CiAccent }[] | null {
+  if (!title.includes("|")) return null;
+  const parts = title.split("|").map((p) => p.trim());
+  return parts.map((text, index) => ({
+    text,
+    accent: index === parts.length - 1 ? accentLast : undefined,
+  }));
+}
 
 export function SectionHeading({
   eyebrow,
   title,
   subtitle,
-  align = "left",
+  align = "center",
   inverse = false,
+  accentLast = "navy",
   className,
 }: {
   eyebrow?: string;
@@ -13,29 +27,47 @@ export function SectionHeading({
   subtitle?: string;
   align?: "left" | "center";
   inverse?: boolean;
+  accentLast?: CiAccent;
   className?: string;
 }) {
+  const lines = titleToLines(title, accentLast);
   return (
     <header
       className={cn(
-        "mb-8 max-w-3xl space-y-3 md:mb-11",
+        "mb-8 w-full max-w-3xl space-y-4 md:mb-11",
         align === "center" && "mx-auto text-center",
+        align === "left" && "text-left",
         className,
       )}
     >
       {eyebrow && (
-        <p className={cn("ds-eyebrow", inverse ? "text-white/70" : "text-ink-500")}>
+        <span
+          className={cn(
+            inverse
+              ? "ci-eyebrow-pill border-white/30 bg-white/10 text-white"
+              : "ci-eyebrow-pill",
+          )}
+        >
           {eyebrow}
-        </p>
+        </span>
       )}
-      <h2
-        className={cn(
-          "text-section-title font-light tracking-display text-balance text-pretty md:text-[1.875rem]",
-          inverse ? "text-on-primary" : "text-ink-950",
-        )}
-      >
-        {title}
-      </h2>
+      {lines ? (
+        <CiAccentHeading
+          as="h2"
+          size="section"
+          lines={lines}
+          className={inverse ? "[&_span]:text-on-primary" : undefined}
+        />
+      ) : (
+        <h2
+          className={cn(
+            "ci-section-title text-balance text-pretty",
+            inverse ? "text-on-primary" : "text-ink-950",
+          )}
+        >
+          {title}
+        </h2>
+      )}
       {subtitle && (
         <p
           className={cn(

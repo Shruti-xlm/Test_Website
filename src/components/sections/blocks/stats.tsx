@@ -19,29 +19,17 @@ function useStats(data: SectionBlockData, min: number) {
 function StatCard({
   value,
   label,
-  inverted,
 }: {
   value?: string;
   label?: string;
-  inverted?: boolean;
 }) {
   return (
-    <Card
-      className={
-        inverted
-          ? "h-full min-h-[7.5rem] border-white/25 bg-white/10 text-on-primary shadow-none"
-          : "ds-stat-card h-full min-h-[7.5rem] border-ink-200 bg-surface"
-      }
-    >
+    <Card className="ds-stat-card h-full min-h-[7.5rem] border-ink-200 bg-surface">
       <CardBody className="flex h-full flex-col items-center justify-center px-4 py-6 text-center">
-        <p
-          className={`text-page-title font-light tabular-nums tracking-tight ${inverted ? "" : "text-ink-950"}`}
-        >
+        <p className="font-heading text-[2.75rem] font-extrabold tabular-nums leading-none tracking-tight text-primary">
           {value}
         </p>
-        <p
-          className={`mt-2 max-w-[12rem] text-balance text-pretty text-body-sm leading-snug ${inverted ? "opacity-90" : "text-ink-600"}`}
-        >
+        <p className="mt-2 max-w-[12rem] text-balance text-pretty text-body-sm leading-snug text-ink-600">
           {label}
         </p>
       </CardBody>
@@ -52,26 +40,22 @@ function StatCard({
 export function StatsStrip({ data }: { data: SectionBlockData }) {
   const stats = useStats(data, 4);
   return (
-    <SectionShell
-      className="!py-12 text-on-primary"
-      style={{ background: "var(--gradient-brand-band)" }}
-    >
-      <Container className="py-0">
+    <SectionShell id="stats">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading
           title={data.section.heading ?? "Proven outcomes"}
           subtitle={data.section.subheading}
           align="center"
-          inverse
           className="mx-auto"
         />
         <ul className={statGridClass(stats.length)}>
           {stats.map((s, i) => (
             <li key={`${i}-${s.value ?? ""}-${s.label ?? ""}`} className="h-full list-none">
-              <StatCard value={s.value} label={s.label} inverted />
+              <StatCard value={s.value} label={s.label} />
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-center text-caption text-white/80">
+        <p className="mt-4 text-center text-caption text-ink-500">
           Illustrative metrics for demo purposes — not customer-specific guarantees.
         </p>
       </Container>
@@ -83,7 +67,7 @@ export function StatsCards({ data }: { data: SectionBlockData }) {
   const stats = useStats(data, 4);
   return (
     <SectionShell id="stats">
-      <Container className="py-0">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading
           title={data.section.heading ?? "Proven outcomes"}
           subtitle={data.section.subheading ?? "Metrics teams track after go-live."}

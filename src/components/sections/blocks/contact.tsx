@@ -35,20 +35,20 @@ export function ContactOfficesPlusForm({ data }: { data: SectionBlockData }) {
             ))}
           </ul>
           <form
-            className="rounded-sm border border-ink-200 bg-ground p-5"
+            className="rounded-[var(--radius-md)] border border-ink-200 bg-surface p-6 shadow-sm lg:p-8"
             onSubmit={(e) => e.preventDefault()}
             aria-label="Contact form (demo only)"
           >
             <p className="text-caption text-ink-500">Demo form — not submitted.</p>
-            <label className="mt-4 block text-body-sm font-bold text-ink-800">
+            <label className="mt-4 block text-[0.8125rem] font-medium text-ink-700">
               Name
               <Input className="mt-1" name="name" autoComplete="name" />
             </label>
-            <label className="mt-4 block text-body-sm font-bold text-ink-800">
+            <label className="mt-4 block text-[0.8125rem] font-medium text-ink-700">
               Work email
               <Input className="mt-1" type="email" name="email" autoComplete="email" />
             </label>
-            <label className="mt-4 block text-body-sm font-bold text-ink-800">
+            <label className="mt-4 block text-[0.8125rem] font-medium text-ink-700">
               Message
               <Input className="mt-1" name="message" />
             </label>

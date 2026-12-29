@@ -60,7 +60,7 @@ function looksLikeNewsHeadline(text: string): boolean {
 }
 
 function noNewsMessage(company: string): string {
-  return `We couldn't verify recent public context for ${company}. Your page will follow your role and interests — not assumed company facts.`;
+  return `We couldn't pull much fresh public detail for ${company}, so your page highlights xLM modules matched to your role and priorities — explore the featured products on your homepage.`;
 }
 
 export function sanitizeInsightForDisplay(

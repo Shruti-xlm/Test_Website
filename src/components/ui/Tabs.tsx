@@ -24,7 +24,7 @@ export function Tabs<T extends string>({
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex flex-wrap gap-1 border-b border-ink-200"
+        className="inline-flex flex-wrap gap-1 rounded-full border border-ink-200 bg-ink-100 p-1"
       >
         {tabs.map((tab) => {
           const selected = tab.id === active;
@@ -42,10 +42,10 @@ export function Tabs<T extends string>({
                 onChange?.(tab.id);
               }}
               className={cn(
-                "-mb-px border-b-2 px-4 py-2.5 text-body font-semibold transition-colors duration-[var(--dur-fast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+                "rounded-full px-4 py-2 text-sm font-medium transition-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                 selected
-                  ? "border-accent text-primary font-bold"
-                  : "border-transparent text-ink-500 hover:text-ink-700",
+                  ? "bg-surface text-ink-950 shadow-sm"
+                  : "text-ink-500 hover:text-ink-800",
               )}
             >
               {tab.label}

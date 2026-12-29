@@ -168,6 +168,9 @@ export interface VisitorProfile {
   industry?: string;
   lookingFor?: string;
   suggestedModules?: string[];
+  /** HubSpot/Apollo CRM narrative for AI and Tavus product matching. */
+  crmSummary?: string;
+  enrichmentSource?: "hubspot" | "apollo" | "domain_guess";
 }
 
 export interface CompanyVerifiedContext {

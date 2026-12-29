@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -12,7 +15,7 @@ function clampWordsText(text: string, max: number): string {
 
 function IconTile({ emoji }: { emoji: string }) {
   return (
-    <span className="inline-flex size-12 items-center justify-center rounded-xs border border-ink-200 bg-surface text-xl">
+    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-lg text-blue-700">
       {emoji}
     </span>
   );
@@ -20,13 +23,15 @@ function IconTile({ emoji }: { emoji: string }) {
 
 function ProductTile({ product, featured }: { product: ProductDocument; featured?: boolean }) {
   return (
-    <Card className={`h-full min-h-[14rem] ${featured ? "border-primary bg-blue-50" : ""}`}>
+    <Card className={`h-full min-h-[14rem] ${featured ? "border-blue-200 bg-gradient-to-br from-blue-50 to-ink-50" : ""}`}>
       <CardBody className="flex h-full min-h-[14rem] flex-col gap-4">
         <div className="flex items-start gap-3">
           <IconTile emoji={product.icon ?? "◆"} />
           <div>
-            <p className="ds-eyebrow text-ink-400">{product.code}</p>
-            <h3 className="text-card-title font-bold text-ink-950">{product.name}</h3>
+            <Badge tone="info" className="mb-2">
+              {product.code}
+            </Badge>
+            <h3 className="font-heading text-card-title font-bold text-ink-950">{product.name}</h3>
           </div>
         </div>
         <p className="text-body text-ink-600">{product.shortValue}</p>
@@ -40,8 +45,14 @@ function ProductTile({ product, featured }: { product: ProductDocument; featured
             </li>
           ))}
         </ul>
-        <a href="#contact" className="mt-auto text-body-sm font-bold text-primary hover:underline">
-          Learn more →
+        <a
+          href="#contact"
+          className="group mt-auto inline-flex items-center gap-1 text-sm font-semibold text-ink-950 transition-ui hover:text-primary"
+        >
+          Explore
+          <span className="transition-ui group-hover:translate-x-0.5" aria-hidden>
+            →
+          </span>
         </a>
       </CardBody>
     </Card>
@@ -57,7 +68,7 @@ function FeaturedProductCard({
 }) {
   const body = blurb ? clampWordsText(blurb, 22) : product.shortValue;
   return (
-    <Card id={product._id} className="h-full border-primary bg-blue-50 shadow-elevated">
+    <Card id={product._id} className="h-full border-blue-200 bg-gradient-to-br from-blue-50 to-ink-50 shadow-sm">
       <CardBody className="flex h-full flex-col gap-4 p-6 sm:p-8">
         <div className="flex items-start gap-4">
           <IconTile emoji={product.icon ?? "◆"} />
@@ -65,7 +76,9 @@ function FeaturedProductCard({
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <Badge tone="info">{product.code}</Badge>
             </div>
-            <h3 className="text-section-title font-bold text-ink-950">{product.name}</h3>
+            <h3 className="font-heading text-2xl font-bold tracking-tight text-ink-950">
+              {product.name}
+            </h3>
             <p className="mt-2 text-body-lg text-ink-700">{body}</p>
           </div>
         </div>
@@ -81,9 +94,12 @@ function FeaturedProductCard({
         </ul>
         <a
           href="#contact"
-          className="mt-auto inline-flex text-body font-bold text-primary hover:underline"
+          className="group mt-auto inline-flex items-center gap-1 text-sm font-semibold text-ink-950 transition-ui hover:text-primary"
         >
-          Learn more →
+          Explore
+          <span className="transition-ui group-hover:translate-x-0.5" aria-hidden>
+            →
+          </span>
         </a>
       </CardBody>
     </Card>
@@ -115,7 +131,7 @@ export function ProductsFeatured({ data }: { data: SectionBlockData }) {
 
   return (
     <SectionShell id="products">
-      <Container className="py-0">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading
           title={data.section.heading ?? "Products"}
           subtitle={data.section.subheading}
@@ -153,7 +169,7 @@ export function ProductsGrid({ data }: { data: SectionBlockData }) {
   const products = data.products ?? [];
   return (
     <SectionShell id="products">
-      <Container className="py-0">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading title={data.section.heading ?? "Products"} subtitle={data.section.subheading} />
         <ul className="ds-grid-stretch sm:grid-cols-2 xl:grid-cols-3">
           {products.map((p) => (
@@ -172,7 +188,7 @@ export function ProductsFeaturedPlusGrid({ data }: { data: SectionBlockData }) {
   const [featured, ...rest] = products;
   return (
     <SectionShell id="products">
-      <Container className="py-0">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading
           eyebrow="Recommended"
           title={data.section.heading ?? "Products"}
@@ -195,13 +211,84 @@ export function ProductsFeaturedPlusGrid({ data }: { data: SectionBlockData }) {
   );
 }
 
+export function ProductsTabs({ data }: { data: SectionBlockData }) {
+  const products = data.products ?? [];
+  const [activeId, setActiveId] = useState(products[0]?._id ?? "");
+  const active = products.find((p) => p._id === activeId) ?? products[0];
+  if (!active) return null;
+
+  return (
+    <SectionShell id="products">
+      <Container className="max-w-[1200px] py-0">
+        <SectionHeading
+          eyebrow="AI Apps"
+          title={data.section.heading ?? "AI Apps for GxP Operations"}
+          subtitle={data.section.subheading}
+        />
+        <div className="flex gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {products.map((p) => {
+            const selected = p._id === active._id;
+            return (
+              <button
+                key={p._id}
+                type="button"
+                onClick={() => setActiveId(p._id)}
+                className={`shrink-0 rounded-full border px-4 py-2.5 text-left text-sm font-medium transition-ui ${
+                  selected
+                    ? "border-blue-200 bg-blue-50 text-blue-800 shadow-sm"
+                    : "border-ink-200 bg-surface text-ink-600 hover:border-blue-200 hover:bg-ink-50"
+                }`}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
+        <Card className="mt-6 border-ink-200/80 shadow-sm">
+          <CardBody className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
+            <div className="flex-1">
+              <Badge tone="info">{active.code}</Badge>
+              <h3 className="mt-3 font-heading text-2xl font-bold tracking-tight text-ink-950">
+                {active.name}
+              </h3>
+              <p className="mt-3 text-body-lg leading-relaxed text-ink-600">{active.shortValue}</p>
+              <ul className="mt-4 space-y-2 text-body-sm text-ink-700">
+                {(active.bullets ?? []).map((b) => (
+                  <li key={b} className="flex gap-2">
+                    <span className="text-green-700" aria-hidden>
+                      ✓
+                    </span>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#contact"
+                className="group mt-6 inline-flex items-center gap-1 text-sm font-semibold text-ink-950 transition-ui hover:text-primary"
+              >
+                Explore {active.code}
+                <span className="transition-ui group-hover:translate-x-0.5" aria-hidden>
+                  →
+                </span>
+              </a>
+            </div>
+            <div className="flex shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-ink-100 bg-gradient-to-br from-blue-50 to-ink-50 p-8 lg:w-72">
+              <IconTile emoji={active.icon ?? "◆"} />
+            </div>
+          </CardBody>
+        </Card>
+      </Container>
+    </SectionShell>
+  );
+}
+
 export function ProductsList({ data }: { data: SectionBlockData }) {
   const products = data.products ?? [];
   return (
     <SectionShell id="products">
-      <Container className="py-0">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading title={data.section.heading ?? "Products"} subtitle={data.section.subheading} />
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-sm border border-ink-200 bg-surface">
+        <ul className="divide-y divide-ink-100 overflow-hidden rounded-[var(--radius-md)] border border-ink-200 bg-surface shadow-sm">
           {products.map((p) => (
             <li key={p._id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">

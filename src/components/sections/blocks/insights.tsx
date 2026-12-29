@@ -14,8 +14,8 @@ export function InsightsCompanyInsight({ data }: { data: SectionBlockData }) {
   const ctx = block.verifiedContext;
 
   return (
-    <SectionShell id="insights" className="bg-blue-50/80">
-      <Container className="py-0">
+    <SectionShell id="insights" className="bg-ink-50/50">
+      <Container className="max-w-[1200px] py-0">
         <SectionHeading
           title={
             block.sectionTitle ||
@@ -114,7 +114,12 @@ export function InsightsCards({ data }: { data: SectionBlockData }) {
   return (
     <SectionShell id="insights">
       <Container className="py-0">
-        <SectionHeading title={data.section.heading ?? "Insights"} subtitle={data.section.subheading} />
+        <SectionHeading
+          eyebrow="Insights"
+          title={data.section.heading ?? "Insights From|Industry Experts"}
+          subtitle={data.section.subheading}
+          accentLast="violet"
+        />
         <ul className="ds-grid-stretch md:grid-cols-3">
           {articles.map((a) => (
             <li key={a.title} className="h-full">
@@ -123,8 +128,11 @@ export function InsightsCards({ data }: { data: SectionBlockData }) {
                   <Badge tone="info">{a.category}</Badge>
                   <h3 className="mt-3 text-card-title font-bold">{a.title}</h3>
                   <p className="mt-2 text-body text-ink-600">{a.excerpt}</p>
-                  <a href={a.href ?? "#"} className="mt-4 inline-block text-body-sm font-bold text-primary">
-                    Read →
+                  <a
+                    href={a.href ?? "#"}
+                    className="mt-4 inline-block text-xs font-semibold uppercase tracking-wide text-ink-950 transition-ui hover:text-primary"
+                  >
+                    READ MORE →
                   </a>
                 </CardBody>
               </Card>
@@ -151,7 +159,9 @@ export function InsightsFeatured({ data }: { data: SectionBlockData }) {
           <Card className="max-w-4xl border-primary bg-blue-50">
             <CardBody>
               <Badge tone="info">{featured.category}</Badge>
-              <h3 className="mt-3 text-section-title font-light text-ink-950">{featured.title}</h3>
+              <h3 className="mt-3 font-heading text-2xl font-bold tracking-tight text-ink-950">
+                {featured.title}
+              </h3>
               <p className="mt-3 max-w-2xl text-body-lg text-ink-600">{featured.excerpt}</p>
             </CardBody>
           </Card>

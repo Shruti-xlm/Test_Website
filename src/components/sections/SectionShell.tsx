@@ -15,7 +15,7 @@ export function SectionShell({
     <section
       id={id}
       className={cn(
-        "ds-section-pad w-full",
+        "ds-section-pad w-full bg-ground",
         hero && "ds-page-atmosphere relative isolate overflow-hidden",
         className,
       )}

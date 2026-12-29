@@ -31,6 +31,10 @@ import { mergeInterestsFromChatMessage } from "@/lib/interests-from-chat";
 import { persistVisitorProfile } from "@/lib/profile-storage";
 import { buildNonProductResearchTeaser } from "@/lib/engagement-messages";
 import { ChatMessageQueue } from "@/lib/chat-queue";
+import {
+  getOrCreateVisitorToken,
+  VISITOR_TOKEN_HEADER,
+} from "@/lib/visitor-token";
 import type { CompanyResearchResult } from "@/sanity/types";
 import { ChatCompanyInsightCard } from "@/components/chat/ChatCompanyInsightCard";
 import {
@@ -133,7 +137,14 @@ export function ChatWidget({ questions }: { questions: Question[] }) {
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
-        body: { profile, companyResearch },
+        body: {
+          profile,
+          companyResearch,
+          email: profile.email?.trim() || undefined,
+        },
+        headers: {
+          [VISITOR_TOKEN_HEADER]: getOrCreateVisitorToken(),
+        },
       }),
     [profile, companyResearch],
   );

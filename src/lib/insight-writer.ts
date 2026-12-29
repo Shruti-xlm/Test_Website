@@ -495,7 +495,7 @@ BAD: Repeating the article title, investment amounts, or "Company needs our prod
 
 export function buildFallbackInsight(company: string, visitorName?: string): CompanyInsightPayload {
   const name = visitorName?.trim() || "there";
-  const text = `I couldn't find recent verified public news about ${company}. I'll personalize the rest from your role and interests — not from assumed company facts.`;
+  const text = `We didn't find strong recent press about ${company} online, so we're matching xLM services from your role, interests, and public information about companies in your sector — not from assumed internal facts.`;
   return completeInsightPayload(
     {
       observation: text,
@@ -515,7 +515,7 @@ export function buildFallbackInsight(company: string, visitorName?: string): Com
 
 export function buildResearchUnavailableInsight(): CompanyInsightPayload {
   const text =
-    "Company news lookup is temporarily unavailable. We'll continue with your role-based personalization — this is not live company research.";
+    "Public company lookup is temporarily unavailable, so we're tailoring xLM modules from your role and interests. We can still walk through which products on this page fit your team.";
   return completeInsightPayload(
     {
       observation: text,

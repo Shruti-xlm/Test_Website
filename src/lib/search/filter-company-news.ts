@@ -113,16 +113,26 @@ function dedupeHits(hits: CompanyNewsHit[]): CompanyNewsHit[] {
   return out;
 }
 
-export function filterCompanyNewsResults(
+function filterBase(
   company: string,
   domain: string | null | undefined,
   hits: CompanyNewsHit[],
+  options: { requireRecentDate: boolean },
 ): CompanyNewsHit[] {
   const filtered = hits.filter((hit) => {
     if (!hit.url?.trim()) return false;
-    if (!isWithinTwelveMonths(hit.publishedDate)) return false;
+    if (options.requireRecentDate && !isWithinTwelveMonths(hit.publishedDate)) {
+      return false;
+    }
     if (isBlockedDomain(hit.source)) return false;
     if (NEGATIVE_TOPIC.test(`${hit.title} ${hit.content}`)) return false;
+
+    const onCompanySite =
+      Boolean(domain) &&
+      (hit.source.toLowerCase() === domain!.toLowerCase().replace(/^www\./, "") ||
+        hit.source.toLowerCase().endsWith(`.${domain!.toLowerCase().replace(/^www\./, "")}`));
+
+    if (onCompanySite) return true;
     if (!mentionsCompany(company, domain, hit.title, hit.content)) return false;
     return true;
   });
@@ -130,6 +140,23 @@ export function filterCompanyNewsResults(
   return dedupeHits(
     [...filtered].sort((a, b) => rankHit(b, domain) - rankHit(a, domain)),
   );
+}
+
+export function filterCompanyNewsResults(
+  company: string,
+  domain: string | null | undefined,
+  hits: CompanyNewsHit[],
+): CompanyNewsHit[] {
+  return filterBase(company, domain, hits, { requireRecentDate: true });
+}
+
+/** Company / industry context from general web results (allows undated pages such as About). */
+export function filterCompanyContextResults(
+  company: string,
+  domain: string | null | undefined,
+  hits: CompanyNewsHit[],
+): CompanyNewsHit[] {
+  return filterBase(company, domain, hits, { requireRecentDate: false });
 }
 
 export function sourceTextForUrl(

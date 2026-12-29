@@ -29,7 +29,12 @@ export function RoiTabs({ data }: { data: SectionBlockData }) {
   return (
     <SectionShell id="roi">
       <Container className="py-0">
-        <SectionHeading title={data.section.heading ?? "ROI before & after"} subtitle={data.section.subheading} />
+        <SectionHeading
+          eyebrow="Proven ROI"
+          title={data.section.heading ?? "Proven ROI|Across GxP Operations"}
+          subtitle={data.section.subheading}
+          accentLast="slate"
+        />
         <Tabs
           ariaLabel="ROI by product"
           initial={active}
@@ -64,8 +69,10 @@ export function RoiBeforeAfterCards({ data }: { data: SectionBlockData }) {
     <SectionShell id="roi">
       <Container className="py-0">
         <SectionHeading
-          title={data.section.heading ?? "ROI"}
+          eyebrow="Proven ROI"
+          title={data.section.heading ?? "Proven ROI|Across GxP Operations"}
           subtitle={data.section.subheading ?? tab.headlineStat}
+          accentLast="slate"
         />
         <BeforeAfterPanel tab={tab} />
         <p className="mt-4 text-center text-caption text-ink-500">
@@ -84,7 +91,7 @@ function BeforeAfterPanel({
   return (
     <Card>
       <CardBody>
-        <p className="text-center text-section-title font-light text-primary">
+        <p className="text-center font-heading text-3xl font-extrabold tracking-tight text-primary">
           {labelIllustrativeRoiText(tab.headlineStat ?? "")}
         </p>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -114,8 +121,8 @@ function Column({
             key={item.label}
             className={
               tone === "positive"
-                ? "rounded-xs border border-green-100 bg-green-50 p-4"
-                : "rounded-xs border border-ink-200 bg-ink-50 p-4"
+                ? "rounded-[var(--radius-sm)] border border-green-100 bg-green-50 p-4"
+                : "rounded-[var(--radius-sm)] border border-ink-200 bg-ink-50 p-4"
             }
           >
             <p className="font-bold text-ink-950">{labelIllustrativeRoiText(item.label ?? "")}</p>

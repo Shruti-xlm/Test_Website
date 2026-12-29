@@ -11,6 +11,8 @@
   --color-surface: var(--color-surface);
   --color-ground: var(--color-ground);
   --color-foreground: var(--color-foreground);
+  --color-muted-foreground: #737373;
+  --color-announcement: var(--color-announcement);
 
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
@@ -92,8 +94,54 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-heading-family);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
+}
+
+.font-heading {
+  font-family: var(--font-heading-family);
+}
+
+.transition-ui {
+  transition-property: color, background-color, border-color, box-shadow, opacity,
+    transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+.ci-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(153 176 255 / 0.5);
+  background-color: var(--blue-50);
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-medium);
+  color: var(--blue-800);
+}
+
+.ci-section-pad {
+  padding-block: 4rem;
+}
+
+@media (min-width: 640px) {
+  .ci-section-pad {
+    padding-block: 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ci-section-pad {
+    padding-block: 6rem;
+  }
+}
+
+.ci-site-chrome-offset {
+  padding-top: calc(var(--ann-h) + var(--header-h));
 }
 
 :focus-visible {
@@ -109,15 +157,84 @@ h4 {
 }
 
 .ds-page-title {
-  font-size: var(--text-page-title);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
+  font-family: var(--font-heading-family);
+  font-size: clamp(1.625rem, 5vw, 1.875rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+@media (min-width: 640px) {
+  .ds-page-title {
+    font-size: 2.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .ds-page-title {
+    font-size: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ds-page-title {
+    font-size: 3.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ds-page-title {
+    font-size: 4.5rem;
+  }
+}
+
+.ci-section-title {
+  font-family: var(--font-heading-family);
+  font-size: clamp(1.625rem, 4vw, 1.875rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+@media (min-width: 640px) {
+  .ci-section-title {
+    font-size: 2.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .ci-section-title {
+    font-size: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ci-section-title {
+    font-size: 3.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ci-section-title {
+    font-size: 4.5rem;
+  }
 }
 
 .ds-section-pad {
-  scroll-margin-top: 7rem;
-  padding-block: clamp(3rem, 6vw, var(--space-section-y));
+  scroll-margin-top: calc(var(--ann-h) + var(--header-h) + 1rem);
+  padding-block: 4rem;
+}
+
+@media (min-width: 640px) {
+  .ds-section-pad {
+    padding-block: 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ds-section-pad {
+    padding-block: 6rem;
+  }
 }
 
 .ds-section-flow {
@@ -133,16 +250,24 @@ h4 {
 }
 
 .ds-stat-card {
-  border-top: 3px solid var(--color-primary);
   box-shadow: var(--shadow-1);
   transition:
     border-color var(--dur-fast) var(--ease-standard),
-    box-shadow var(--dur-fast) var(--ease-standard);
+    box-shadow var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .ds-stat-card:hover {
-  border-top-color: var(--color-accent);
+  border-color: var(--blue-200);
   box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+.ci-closing-cta {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--ink-200);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-marketing);
 }
 
 .ds-prose-measure {
@@ -208,6 +333,62 @@ h4 {
   transform-origin: bottom right;
 }
 
+.welcome-enter {
+  animation: welcome-enter var(--dur-base) var(--ease-out) both;
+}
+
+.welcome-video-frame {
+  animation: welcome-video-in 0.65s var(--ease-out) both;
+}
+
+.welcome-google-bar {
+  animation: welcome-enter 0.45s var(--ease-out) 0.15s both;
+}
+
+/* Avoid browser autofill painting a blue/yellow box inside the welcome search pill */
+.welcome-search-input:-webkit-autofill,
+.welcome-search-input:-webkit-autofill:hover,
+.welcome-search-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink-950);
+  box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 99999s ease-out 0s;
+}
+
+/* Inner field only — no blue focus rectangle (outline lives on .welcome-search-shell) */
+.welcome-google-bar .welcome-search-input:focus,
+.welcome-google-bar .welcome-search-input:focus-visible {
+  outline: none !important;
+  outline-offset: 0;
+  box-shadow: none;
+  border: none;
+}
+
+.welcome-dock-panel {
+  animation: welcome-enter 0.35s var(--ease-out) both;
+}
+
+@keyframes welcome-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcome-video-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .chat-teaser {
   border-radius: 9999px;
   box-shadow: var(--shadow-2);
@@ -226,7 +407,7 @@ h4 {
 }
 
 .ds-page-atmosphere {
-  background: var(--gradient-hero);
+  background: var(--color-ground);
 }
 
 .ds-hero-glow {

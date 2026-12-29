@@ -26,9 +26,10 @@ export function TestimonialsCarousel({ data }: { data: SectionBlockData }) {
     <SectionShell id="customers">
       <Container className="py-0">
         <SectionHeading
-          title={data.section.heading ?? "Customers"}
+          title={data.section.heading ?? "Trusted By|Industry Leaders"}
           subtitle={data.section.subheading}
-          eyebrow="Testimonials"
+          eyebrow="Customers"
+          accentLast="amber"
           align="center"
         />
         <Card className="mx-auto max-w-3xl">
@@ -119,7 +120,7 @@ function LogoRow({ logos }: { logos: string[] }) {
       {logos.map((logo, index) => (
         <li
           key={`${logo}-${index}`}
-          className="rounded-xs border border-ink-200 bg-ink-50 px-3 py-1.5 text-body-sm font-semibold text-ink-600"
+          className="rounded-full border border-ink-200/80 bg-white px-4 py-2 text-body-sm font-medium text-ink-500 shadow-sm"
         >
           {logo}
         </li>

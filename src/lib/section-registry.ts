@@ -1,8 +1,8 @@
 import { SECTION_ORDER, type SectionKind } from "@/sanity/types";
 
 export const SECTION_REGISTRY = {
-  hero: ["split", "centered", "withStats"] as const,
-  products: ["grid", "products-featured", "featuredPlusGrid", "list"] as const,
+  hero: ["ci", "centered", "split", "withStats"] as const,
+  products: ["tabs", "grid", "products-featured", "featuredPlusGrid", "list"] as const,
   howItWorks: ["steps", "timeline"] as const,
   roi: ["tabs", "beforeAfterCards"] as const,
   stats: ["strip", "cards"] as const,
@@ -39,6 +39,7 @@ export const VARIANT_GUIDANCE: Record<
   ],
   products: [
     { variant: "grid", when: "Equal weight across modules (general site default)." },
+    { variant: "tabs", when: "CI home: horizontal app tabs + detail panel." },
     {
       variant: "products-featured",
       when: "Personalized roles: top 2 featured + compact also-explore row.",

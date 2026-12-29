@@ -13,7 +13,7 @@ export function Container({
   return (
     <Tag
       className={cn(
-        "mx-auto w-full max-w-[var(--container-max)] px-5 py-[var(--space-page-y)] md:px-10",
+        "mx-auto w-full max-w-[var(--container-max)] px-4 py-[var(--space-page-y)] sm:px-6 lg:px-8",
         className,
       )}
       {...props}

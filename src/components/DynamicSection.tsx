@@ -118,11 +118,7 @@ export function DynamicSection({
             const surfaceKey = `${item.kind}-${index}`;
             const surface = content.sectionSurfaces?.[surfaceKey] ?? "light";
             const isHero = item.kind === "hero";
-            const surfaceClass = isHero
-              ? "border-b border-ink-200 bg-transparent"
-              : surface === "tint"
-                ? "border-b border-ink-200 bg-blue-50"
-                : "border-b border-ink-200 bg-surface";
+            const surfaceClass = isHero ? "bg-ground" : "bg-ground";
 
             return (
               <motion.div
