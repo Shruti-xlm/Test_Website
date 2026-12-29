@@ -8,6 +8,8 @@ import {
 } from "@/lib/research-rate-limit";
 import { SEARCH_UNAVAILABLE_RESEARCH } from "@/lib/company-research-shared";
 import type { VisitorProfile } from "@/sanity/types";
+import { persistCompanyResearchToSupabase } from "@/lib/supabase-visitors";
+import { readVisitorTokenFromRequest } from "@/lib/visitor-token";
 
 export const maxDuration = 30;
 
@@ -33,6 +35,7 @@ export async function POST(req: Request) {
     role?: VisitorProfile["role"];
     interests?: string[];
     visitorName?: string;
+    email?: string;
   };
 
   try {
@@ -56,6 +59,14 @@ export async function POST(req: Request) {
       role: body.role,
       interests: body.interests,
     },
+  });
+
+  void persistCompanyResearchToSupabase({
+    visitorToken: readVisitorTokenFromRequest(req),
+    email: body.email?.trim(),
+    company: validated.company,
+    companyDomain: body.companyDomain ?? null,
+    research: result,
   });
 
   return NextResponse.json(result);

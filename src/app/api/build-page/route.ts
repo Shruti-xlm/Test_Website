@@ -16,11 +16,33 @@ import { isPersonalizationEnabled } from "@/lib/research-flags";
 import { stripEmailFromProfile } from "@/lib/profile-storage";
 import { resolveProductOrder } from "@/lib/role-products";
 import { mergeProfileProductBlurbs } from "@/lib/profile-product-copy";
+import { persistPersonalizedPageToSupabase } from "@/lib/supabase-visitors";
+import { readVisitorTokenFromRequest } from "@/lib/visitor-token";
 
 type BuildBody = {
   profile: VisitorProfile;
   companyResearch?: CompanyResearchResult | null;
 };
+
+function schedulePersonalizedPageSave(
+  request: Request,
+  input: {
+    email?: string;
+    profile: VisitorProfile;
+    companyResearch: CompanyResearchResult | null;
+    featuredProducts: string[];
+    sections: unknown;
+  },
+) {
+  void persistPersonalizedPageToSupabase({
+    visitorToken: readVisitorTokenFromRequest(request),
+    email: input.email,
+    profile: stripEmailFromProfile(input.profile),
+    companyResearch: input.companyResearch,
+    featuredProducts: input.featuredProducts,
+    sections: input.sections,
+  });
+}
 
 export async function POST(request: Request) {
   let body: BuildBody;
@@ -31,6 +53,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  const leadEmail =
+    typeof body.profile?.email === "string" ? body.profile.email.trim() : undefined;
   const profile = stripEmailFromProfile(body.profile ?? {});
   const incomingResearch = body.companyResearch ?? null;
 
@@ -70,6 +94,13 @@ export async function POST(request: Request) {
         "Personalization disabled",
       );
       const draft = applySnapshot({ ...fallback, companyInsight: null });
+      schedulePersonalizedPageSave(request, {
+        email: leadEmail,
+        profile: body.profile ?? {},
+        companyResearch,
+        featuredProducts: draft.featuredProducts ?? [],
+        sections: draft.sections,
+      });
       return NextResponse.json({
         ...draft,
         companyResearch,
@@ -102,6 +133,14 @@ export async function POST(request: Request) {
       enrichedProfile,
       merged.featuredProducts,
     );
+
+    schedulePersonalizedPageSave(request, {
+      email: leadEmail,
+      profile: body.profile ?? {},
+      companyResearch,
+      featuredProducts: merged.featuredProducts ?? [],
+      sections: merged.sections,
+    });
 
     return NextResponse.json({
       ...merged,
@@ -143,6 +182,13 @@ export async function POST(request: Request) {
         featuredProducts: snapshot.featuredProducts,
         companyInsight: null,
       };
+      schedulePersonalizedPageSave(request, {
+        email: leadEmail,
+        profile: body.profile ?? {},
+        companyResearch: snapshot.companyResearch,
+        featuredProducts: draft.featuredProducts ?? [],
+        sections: draft.sections,
+      });
       return NextResponse.json({
         ...draft,
         companyResearch: snapshot.companyResearch,

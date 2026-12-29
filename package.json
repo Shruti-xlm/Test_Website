@@ -16,6 +16,7 @@
     "@ai-sdk/react": "^4.0.193",
     "@portabletext/react": "^8.0.2",
     "@sanity/image-url": "^2.2.0",
+    "@supabase/supabase-js": "^2.121.0",
     "@tavily/core": "^1.1.0",
     "@tavus/embed": "^0.28.1",
     "ai": "^7.0.188",

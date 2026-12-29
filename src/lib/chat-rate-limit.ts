@@ -36,8 +36,4 @@ export function recordChatMessage(req: Request): void {
   windows.set(k, win);
 }
 
-const INJECTION = /\b(ignore (all|previous)|system:|jailbreak|DAN)\b/i;
-
-export function isPromptInjection(text: string): boolean {
-  return INJECTION.test(text);
-}
+export { isPromptInjection } from "@/lib/chat-input-safety";
